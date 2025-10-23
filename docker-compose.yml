@@ -1,0 +1,42 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      - db
+    env_file:
+      - ./.env
+    volumes:
+      - ./storage:/usr/share/nginx/html/storage:rw
+      - ./app/public:/usr/share/nginx/html/public:rw
+      - ./.env:/usr/share/nginx/html/.env:rw
+    networks:
+      - app-net
+  web:
+    image: nginx:1-alpine
+    volumes:
+      - ./nginx.conf:/etc/nginx/templates/default.conf.template
+      - ./storage:/usr/share/nginx/html/storage:rw
+      - ./app/public:/usr/share/nginx/html/public:ro
+    networks:
+      - app-net
+      - shared-proxy-network
+  db:
+    image: mariadb:11.7.2
+    restart: unless-stopped
+    ports:
+      # - "3306:3306"
+    volumes:
+      - ./data/:/var/lib/mysql:Z
+    environment:
+      MARIADB_ROOT_PASSWORD: ${DB_PASSWORD}
+      MARIADB_DATABASE: ${DB_DATABASE}
+    networks:
+      - app-net
+
+networks:
+  app-net:
+  shared-proxy-network:
+    external: true
