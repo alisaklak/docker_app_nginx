@@ -26,7 +26,7 @@ services:
   db:
     image: mariadb:11.7.2
     restart: unless-stopped
-    ports:
+    #ports:
       # - "3306:3306"
     volumes:
       - ./data/:/var/lib/mysql:Z
